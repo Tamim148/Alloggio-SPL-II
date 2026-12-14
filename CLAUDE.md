@@ -2,6 +2,20 @@
 
 Stays booking for Bangladesh. API in `Allegio/api`, client in `Allegio/client` (the folder name is an old misspelling; the brand is **Alloggio**).
 
+## Every session
+
+**Start:** before anything else, read the `handoff.md` in the newest dated folder of `docs/claude-sessions/`. Open older ones when it points to them or the task continues earlier work. Compare its branch and commit with `git status` and `git log`; where they differ, git is right.
+
+**End:** before your last reply in a session that changed or decided something, write `docs/claude-sessions/YYYY-MM-DD/handoff.md`, using today's date. If today's file exists, update it so it describes the whole day. Use these five sections, as in the existing files:
+
+1. Goal
+2. Current state (with branch, last commit, what is tested and what is not, open questions)
+3. Files involved and what changed
+4. What failed, and dead ends (each with the reason)
+5. Next steps
+
+The repo is public, so leave secrets and personal details out.
+
 ## Read before you change
 
 - `PRODUCT.md`: the PRD. Before adding or changing a feature: scope, business rules, terms.
