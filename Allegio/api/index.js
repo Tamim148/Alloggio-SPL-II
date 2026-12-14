@@ -10,4 +10,10 @@ if (!MONGO_URI) {
 await mongoose.connect(MONGO_URI);
 // The unique index on nights must exist before the first booking.
 await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
-app.listen(PORT, () => console.log(`API ready on http://localhost:${PORT}`));
+app.listen(PORT, (err) => {
+  if (err) {
+    console.error(err.code === "EADDRINUSE" ? `Port ${PORT} is already in use. Is another copy running?` : err);
+    process.exit(1);
+  }
+  console.log(`API ready on http://localhost:${PORT}`);
+});

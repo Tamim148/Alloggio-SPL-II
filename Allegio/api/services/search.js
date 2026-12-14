@@ -19,9 +19,8 @@ const ORDER = {
 
 // shortcut: filters and sorts in memory, move to an aggregation past a few thousand properties
 export async function searchHotels(query) {
-  const { q, city, type, amenities, rating, featured, min, max, checkIn, checkOut, guests, rooms, sort, page, limit } = query;
+  const { q, type, amenities, rating, featured, min, max, checkIn, checkOut, guests, rooms, sort, page, limit } = query;
   const filter = { status: "approved" };
-  if (city) filter.city = city;
   if (type?.length) filter.type = { $in: type };
   if (amenities?.length) filter.amenities = { $all: amenities };
   if (rating) filter.ratingAvg = { $gte: rating };

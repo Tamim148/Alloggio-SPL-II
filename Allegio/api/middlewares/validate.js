@@ -77,7 +77,6 @@ export const schemas = {
 
   search: Joi.object({
     q: text(80).allow(""),
-    city: slug(DESTINATIONS),
     type: slugList(TYPES),
     amenities: slugList(AMENITIES),
     rating: Joi.number().min(1).max(5),

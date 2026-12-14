@@ -114,8 +114,8 @@ test("search: text, filters, sort and paging", async () => {
   assert.deepEqual(await names({ rating: 4, sort: "distance" }), ["Grand (Beach)", "Tea Villa"]);
   const page = await search({ sort: "price", limit: 2, page: 2 });
   assert.deepEqual([page.total, page.pages, page.hotels.length], [3, 2, 1]);
-  assert.equal((await search("city[$ne]=x")).total, 3); // an operator is just an unknown name, and ignored
-  await request(app).get("/api/hotels?city=dhaka&city=sylhet").expect(400);
+  assert.equal((await search("type[$ne]=x")).total, 3); // an operator is just an unknown name, and ignored
+  await request(app).get("/api/hotels?q=dhaka&q=sylhet").expect(400);
 
   const stats = (await request(app).get("/api/hotels/stats").expect(200)).body;
   assert.deepEqual(stats, { cities: { "coxs-bazar": 2, sreemangal: 1 }, types: { hotel: 2, villa: 1 } });

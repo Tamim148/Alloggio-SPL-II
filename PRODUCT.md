@@ -42,7 +42,7 @@ Rules that shape the code:
 
 - **Payment is "pay at the property".** The site never takes money. Online payment needs a merchant account (see `docs/ROADMAP.md`).
 - The server calculates every price. The browser's total is only a preview.
-- Prices are whole taka (BDT).
+- Prices are whole taka (BDT). Changing the dates of a booking keeps the nightly prices agreed when it was made.
 - A stay is 1 to 30 nights, starting at most one year ahead. "Today" means today in Dhaka.
 - Email must be verified before booking or listing a property.
 - Destinations and property types are fixed lists in `Allegio/api/constants.js`.
