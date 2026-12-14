@@ -1,78 +1,24 @@
 import mongoose from "mongoose";
-import multer from "multer"
+import { AMENITIES, DESTINATIONS, TYPES, slugs } from "../constants.js";
 
-const HotelSchema = new mongoose.Schema({
-    name: {
-      type: String,
-      required: true,
-    },
-    type: {
-        type: String,
-        required: true,
-      },
-    
-    city: {
-      type: String,
-      required: true,
-    },
-    address: {
-      type: String,
-      required: true,
-    },
-    distance: {
-      type: String,
-      required: true,
-    },
-    photos: {
-      type: [String],
-    },
-    title: {
-      type: String,
-      required: true,
-    },
-    desc: {
-      type: String,
-      required: true,
-    },
-    rating: {
-      type: Number,
-      min: 0,
-      max: 5,
-    },
-    rooms: {
-      type: [String],
-    },
-    cheapestPrice: {
-      type: Number,
-      required: true,
-    },
-    featured: {
-      type: Boolean,
-      default: false,
-    },
-  });
+const HotelSchema = new mongoose.Schema(
+  {
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    name: { type: String, required: true },
+    type: { type: String, enum: slugs(TYPES), required: true },
+    city: { type: String, enum: slugs(DESTINATIONS), required: true },
+    address: { type: String, required: true },
+    distance: { type: Number, required: true, min: 0 }, // km from the centre
+    desc: { type: String, required: true },
+    amenities: [{ type: String, enum: slugs(AMENITIES) }],
+    photos: [String],
+    status: { type: String, enum: ["pending", "approved", "rejected", "archived"], default: "pending", index: true },
+    note: { type: String, default: "" }, // why an admin rejected it
+    featured: { type: Boolean, default: false },
+    ratingAvg: { type: Number, default: 0 },
+    ratingCount: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
 
-  const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-      cb(null, './uploads'); // Make sure to create a 'uploads' folder in your project root
-    },
-    filename: function (req, file, cb) {
-      cb(null, Date.now() + '-' + file.originalname);
-    },
-  });  
-
-
-  const upload = multer({ storage: storage });
-
-HotelSchema.post('validate', function (doc) {
-  if (!doc.photos) {
-    doc.photos = [];
-  }
-});
-
-HotelSchema.methods.addPhotos = function (photos) {
-  this.photos = this.photos.concat(photos);
-};
-
-
-  export default mongoose.model("Hotel", HotelSchema)
+export default mongoose.model("Hotel", HotelSchema);
