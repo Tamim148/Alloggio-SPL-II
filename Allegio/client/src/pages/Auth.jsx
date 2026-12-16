@@ -53,7 +53,7 @@ export function Login() {
         </Field>
         <Link to="/forgot-password">Forgot your password?</Link>
         <ErrorNote>{submit.error}</ErrorNote>
-        <button className="btn wide" disabled={submit.busy}>Sign in</button>
+        <button className="btn wide" aria-busy={submit.busy} disabled={submit.busy}>Sign in</button>
       </form>
       <Google />
       <p>New here? <Link to={withNext("/register", next)}>Create an account</Link></p>
@@ -80,7 +80,7 @@ export function Register() {
         </Field>
         <NewPassword />
         <ErrorNote>{submit.error}</ErrorNote>
-        <button className="btn wide" disabled={submit.busy}>Create account</button>
+        <button className="btn wide" aria-busy={submit.busy} disabled={submit.busy}>Create account</button>
       </form>
       <Google />
       <p>Already have an account? <Link to={withNext("/login", next)}>Sign in</Link></p>
@@ -109,7 +109,7 @@ export function VerifyEmail() {
         <form className="stack" onSubmit={submit.run}>
           <p>One click and your account is ready.</p>
           <ErrorNote>{submit.error}</ErrorNote>
-          <button className="btn" disabled={submit.busy}>Confirm my email</button>
+          <button className="btn" aria-busy={submit.busy} disabled={submit.busy}>Confirm my email</button>
         </form>
       )}
     </Page>
@@ -132,7 +132,7 @@ export function ForgotPassword() {
           <p>Tell us your email address and we will send you a link.</p>
           <Field label="Email">{(props) => <input {...props} name="email" type="email" required maxLength={254} autoComplete="email" />}</Field>
           <ErrorNote>{submit.error}</ErrorNote>
-          <button className="btn" disabled={submit.busy}>Send the link</button>
+          <button className="btn" aria-busy={submit.busy} disabled={submit.busy}>Send the link</button>
         </form>
       )}
       <Link to="/login">Back to sign in</Link>
@@ -155,7 +155,7 @@ export function ResetPassword() {
         <p>You will be signed out everywhere and can then sign in with the new password.</p>
         <NewPassword label="New password" />
         <ErrorNote>{submit.error}</ErrorNote>
-        <button className="btn" disabled={submit.busy}>Save password</button>
+        <button className="btn" aria-busy={submit.busy} disabled={submit.busy}>Save password</button>
       </form>
       <Link to="/forgot-password">Ask for a new link</Link>
     </Page>

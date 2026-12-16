@@ -65,10 +65,10 @@ function Property({ hotel, reload }) {
         <p className="muted">{hotel.address}, {nameOf(DESTINATIONS, hotel.city)}. Host: {hotel.owner?.username} ({hotel.owner?.email})</p>
         {hotel.note && <p>Sent back: {hotel.note}</p>}
         <div className="row">
-          {hotel.status !== "approved" && <button className="btn slim" disabled={decide.busy} onClick={() => decide.run({ status: "approved" })}>Approve</button>}
+          {hotel.status !== "approved" && <button className="btn slim" aria-busy={decide.busy} disabled={decide.busy} onClick={() => decide.run({ status: "approved" })}>Approve</button>}
           {hotel.status !== "rejected" && <button className="btn danger slim" onClick={() => setRejecting(true)}>{hotel.status === "approved" ? "Take offline" : "Send back"}</button>}
           {hotel.status === "approved" && (
-            <button className="btn plain slim" disabled={decide.busy} onClick={() => decide.run({ featured: !hotel.featured })}>
+            <button className="btn plain slim" aria-busy={decide.busy} disabled={decide.busy} onClick={() => decide.run({ featured: !hotel.featured })}>
               {hotel.featured ? "Remove from home page" : "Show on home page"}
             </button>
           )}

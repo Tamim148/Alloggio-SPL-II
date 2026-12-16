@@ -33,7 +33,7 @@ export default function Account() {
           {(props) => <input {...props} name="username" required minLength={3} maxLength={30} defaultValue={user.username} autoComplete="username" />}
         </Field>
         <ErrorNote>{rename.error}</ErrorNote>
-        <div><button className="btn plain" disabled={rename.busy}>Save username</button></div>
+        <div><button className="btn plain" aria-busy={rename.busy} disabled={rename.busy}>Save username</button></div>
       </form>
       <hr />
       <form className="stack" onSubmit={password.run}>
@@ -45,7 +45,7 @@ export default function Account() {
           {(props) => <input {...props} name="newPassword" type="password" required minLength={8} maxLength={72} autoComplete="new-password" />}
         </Field>
         <ErrorNote>{password.error}</ErrorNote>
-        <div><button className="btn plain" disabled={password.busy}>Change password</button></div>
+        <div><button className="btn plain" aria-busy={password.busy} disabled={password.busy}>Change password</button></div>
       </form>
     </div>
   );

@@ -2,6 +2,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { DESTINATIONS, nameOf } from "@shared/constants.js";
 import { today } from "@shared/services/dates.js";
 import { Empty, Load, Photo, Stay } from "../components/ui";
+import { untilText } from "../format";
 import useFetch from "../hooks/useFetch";
 
 const TABS = {
@@ -39,6 +40,7 @@ export default function Trips() {
                       <div className="row between">
                         <h3>{b.hotel.name}</h3>
                         {tab === "past" && !b.reviewed && <span className="tag warn">Review your stay</span>}
+                        {tab === "upcoming" && <span className="tag gold">{b.checkIn <= today() ? "Staying now" : untilText(b.checkIn, today())}</span>}
                       </div>
                       <p className="muted">{nameOf(DESTINATIONS, b.hotel.city)}</p>
                       <Stay checkIn={b.checkIn} checkOut={b.checkOut} />

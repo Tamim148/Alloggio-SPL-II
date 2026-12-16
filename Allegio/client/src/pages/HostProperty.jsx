@@ -43,7 +43,7 @@ function Details({ hotel, onSave, button }) {
         </div>
       </fieldset>
       <ErrorNote>{save.error}</ErrorNote>
-      <div><button className="btn" disabled={save.busy}>{save.busy ? "Saving…" : button}</button></div>
+      <div><button className="btn" aria-busy={save.busy} disabled={save.busy}>{save.busy ? "Saving…" : button}</button></div>
     </form>
   );
 }
@@ -119,7 +119,7 @@ function RoomForm({ hotel, room, onDone, onCancel }) {
       <Field label="Description (optional)">{(p) => <textarea {...p} name="desc" maxLength={500} defaultValue={room?.desc} />}</Field>
       <ErrorNote>{save.error}</ErrorNote>
       <div className="row">
-        <button className="btn" disabled={save.busy}>Save room</button>
+        <button className="btn" aria-busy={save.busy} disabled={save.busy}>Save room</button>
         <button type="button" className="btn plain" onClick={onCancel}>Cancel</button>
       </div>
     </form>
