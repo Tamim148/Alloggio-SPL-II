@@ -5,6 +5,7 @@ import { Link, NavLink, Navigate, Outlet, ScrollRestoration, useLocation } from 
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
 import useAction from "../hooks/useAction";
+import { Loading } from "./ui";
 
 function Header() {
   const { user } = useAuth();
@@ -87,7 +88,7 @@ export default function Layout() {
 export function RequireUser({ admin = false }) {
   const { ready, user, error } = useAuth();
   const { pathname, search } = useLocation();
-  if (!ready) return <p className="loading" role="status">Loading…</p>;
+  if (!ready) return <Loading />;
   if (error) return <div className="page"><p className="note error" role="alert">{error}</p></div>;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(pathname + search)}`} replace />;
   if (admin && !user.isAdmin) return <div className="page"><p className="note error" role="alert">Only admins can open this page.</p></div>;

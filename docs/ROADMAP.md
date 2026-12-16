@@ -12,6 +12,7 @@ Status of the December 2026 rebuild is tracked here. Tick an item only when it i
 - [x] Reviews
 - [x] Host and admin screens
 - [x] Responsive client
+- [x] Kantha design pass: stitched buttons, big date fields, steppers, filter bar and sheet, guiding Reserve button, phone booking bar, booking celebration and countdowns (December 16, 2026)
 
 ## Before a real launch
 
@@ -26,6 +27,6 @@ Status of the December 2026 rebuild is tracked here. Tick an item only when it i
 - **Online payment.** SSLCommerz covers bKash, Nagad and cards in Bangladesh and has a sandbox. Needs: a merchant account, a `pending_payment` booking state whose nights expire, server-side confirmation of each payment, and refunds on cancel.
 - Browser tests in the repo. The API has tests; the screens were clicked through by script once, in December 2026
 - Bangla interface
-- Map view
+- Map view beside the results (Baymard: most hotel shoppers compare by location). Needs a map provider and coordinates per property
 - Seasonal prices
 - Saved properties

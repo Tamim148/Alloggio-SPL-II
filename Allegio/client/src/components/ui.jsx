@@ -1,5 +1,5 @@
 // Small pieces used on many screens.
-import { faHouse, faStar } from "@fortawesome/free-solid-svg-icons";
+import { faHouse, faMinus, faPlus, faStar } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useId, useRef } from "react";
 import { countNights } from "@shared/services/dates.js";
@@ -28,9 +28,14 @@ export function Load({ from, children }) {
         <button className="btn plain" onClick={from.reload}>Try again</button>
       </div>
     );
-  if (from.data === null) return <p className="loading" role="status">Loading…</p>;
+  if (from.data === null) return <Loading />;
   return children(from.data);
 }
+
+/** A running stitch that sews while something loads. */
+export const Loading = () => (
+  <p className="loading" role="status"><span className="thread" aria-hidden="true" />Loading…</p>
+);
 
 export const Empty = ({ title, children, action }) => (
   <div className="empty">
@@ -56,10 +61,10 @@ export function Rating({ value, count }) {
   );
 }
 
-/** Check-in and check-out joined by the running stitch. */
-export function Stay({ checkIn, checkOut }) {
+/** Check-in and check-out joined by the running stitch. `sew` draws the stitch in once, for a fresh booking. */
+export function Stay({ checkIn, checkOut, sew = false }) {
   return (
-    <div className="stay">
+    <div className={sew ? "stay sew" : "stay"}>
       <div><small>Check-in</small><b>{formatDayMonth(checkIn)}</b><small>{checkIn.slice(0, 4)}</small></div>
       <div className="stitch">{plural(countNights(checkIn, checkOut), "night")}</div>
       <div><small>Check-out</small><b>{formatDayMonth(checkOut)}</b><small>{checkOut.slice(0, 4)}</small></div>
@@ -97,13 +102,40 @@ export function Confirm({ title, button, keep = "Go back", action, onClose, chil
         {children}
         <ErrorNote>{action.error}</ErrorNote>
         <div className="row">
-          <button className="btn danger solid" disabled={action.busy}>{button}</button>
+          <button className="btn danger solid" aria-busy={action.busy} disabled={action.busy}>{button}</button>
           <button type="button" className="btn plain" onClick={onClose}>{keep}</button>
         </div>
       </form>
     </Dialog>
   );
 }
+
+/** A number with fewer and more buttons. `name` finishes their labels: "Fewer guests". */
+export function Stepper({ label, name, value, min, max, onChange, disabled }) {
+  const id = useId();
+  const n = Number(value) || 0;
+  const set = (next) => onChange(Math.min(max, Math.max(min, next)));
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="stepper">
+        <button type="button" aria-label={`Fewer ${name}`} disabled={disabled || n <= min} onClick={() => set(n - 1)}><FontAwesomeIcon icon={faMinus} /></button>
+        <input id={id} type="number" inputMode="numeric" required min={min} max={max} disabled={disabled} value={value} onChange={(e) => onChange(e.target.value === "" ? "" : Number(e.target.value))} />
+        <button type="button" aria-label={`More ${name}`} disabled={disabled || n >= max} onClick={() => set(n + 1)}><FontAwesomeIcon icon={faPlus} /></button>
+      </div>
+    </div>
+  );
+}
+
+const STEPS = ["Choose a room", "Your details", "Booked"];
+/** Where a booking is, as a stitched line: the part already sewn is solid. */
+export const Steps = ({ at }) => (
+  <ol className="steps" aria-label="Booking steps">
+    {STEPS.map((name, i) => (
+      <li key={name} className={i < at ? "done" : i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>{name}</li>
+    ))}
+  </ol>
+);
 
 export function Pages({ page, pages, onPage }) {
   if (pages <= 1) return null;

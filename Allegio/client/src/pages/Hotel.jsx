@@ -1,12 +1,12 @@
 import { faCheck, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AMENITIES, DESTINATIONS, LIMITS, TYPES, nameOf } from "@shared/constants.js";
 import { countNights } from "@shared/services/dates.js";
 import { api } from "../api";
 import StayDates from "../components/StayDates";
-import { Confirm, Dialog, Empty, Field, Load, Rating, Status, Stay } from "../components/ui";
+import { Confirm, Dialog, Empty, Load, Rating, Status, Stay, Stepper } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { formatMonth, plural, taka } from "../format";
 import useAction from "../hooks/useAction";
@@ -45,7 +45,9 @@ function Gallery({ name, photos }) {
 
 function Rooms({ hotel, rooms, trip, setTrip }) {
   const navigate = useNavigate();
+  const datesRef = useRef(null);
   const [picked, setPicked] = useState({});
+  const [nudged, setNudged] = useState(false);
   const { checkIn, checkOut, guests } = trip;
   const nights = checkIn && checkOut ? countNights(checkIn, checkOut) : 0;
   // New dates can leave fewer rooms than were picked.
@@ -53,6 +55,7 @@ function Rooms({ hotel, rooms, trip, setTrip }) {
   const count = chosen.reduce((sum, r) => sum + r.quantity, 0);
   const sleeps = chosen.reduce((sum, r) => sum + r.quantity * r.maxPeople, 0);
   const total = chosen.reduce((sum, r) => sum + r.quantity * r.price, 0) * nights;
+  const cheapest = rooms.length ? Math.min(...rooms.map((r) => r.price)) : 0;
 
   const problem =
     !nights ? "Choose your dates to see which rooms are free."
@@ -60,64 +63,93 @@ function Rooms({ hotel, rooms, trip, setTrip }) {
     : count > LIMITS.maxRoomsPerBooking ? `You can book up to ${LIMITS.maxRoomsPerBooking} rooms at once.`
     : sleeps < guests ? `These rooms sleep ${sleeps}. Add another for ${plural(Number(guests), "guest")}.`
     : "";
+  const action = !nights ? "Choose dates" : !count ? "Choose a room" : "Reserve";
 
+  // The button is never a dead end: it takes people to whatever is still missing.
   const reserve = () => {
+    if (!nights) {
+      const input = datesRef.current.querySelector("input");
+      input.scrollIntoView({ behavior: "smooth", block: "center" });
+      input.focus({ preventScroll: true });
+      try { input.showPicker(); } catch { /* typing still works */ }
+      return;
+    }
+    if (problem) {
+      setNudged(true);
+      document.getElementById("room-list").scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     const params = new URLSearchParams({ checkIn, checkOut, guests });
     for (const r of chosen) params.append("room", `${r._id}:${r.quantity}`);
     navigate(`/book/${hotel._id}?${params}`);
   };
+  const closed = hotel.status !== "approved";
 
   return (
-    <div className="split">
-      <section className="stack" id="rooms">
-        <h2>Choose your room</h2>
-        <div className="stay-form">
-          <StayDates checkIn={checkIn} checkOut={checkOut} onChange={setTrip} />
-          <Field label="Guests">
-            {(props) => <input {...props} type="number" min={1} max={LIMITS.maxGuests} value={guests} onChange={(e) => setTrip({ guests: e.target.value })} />}
-          </Field>
-        </div>
-        <div>
-          {rooms.map((r) => (
-            <div key={r._id} className={r.available ? "room" : "room sold"}>
-              <div className="stack stack-s">
-                <h3>{r.title}</h3>
-                <p>{r.desc}</p>
-                <p className="small muted">
-                  Sleeps {r.maxPeople}.{" "}
-                  {nights > 0 && (r.available ? `${r.available} left for your dates.` : "Full on your dates.")}
-                </p>
-              </div>
-              <span className="price">{taka(r.price)}<br /><small>per night</small></span>
-              <Field label={<>Rooms<span className="visually-hidden"> of {r.title}</span></>}>
-                {(props) => (
-                  <select {...props} disabled={!nights || !r.available} value={Math.min(picked[r._id] ?? 0, r.available)} onChange={(e) => setPicked({ ...picked, [r._id]: Number(e.target.value) })}>
-                    {Array.from({ length: Math.min(r.available, LIMITS.maxRoomsPerBooking) + 1 }, (_, n) => <option key={n}>{n}</option>)}
-                  </select>
-                )}
-              </Field>
-            </div>
-          ))}
-          {!rooms.length && <p className="muted">This property has no rooms yet.</p>}
-        </div>
-      </section>
+    <>
+      <div className="split">
+        <section className="stack" id="rooms">
+          <h2>Choose your room</h2>
+          <div className="stay-form" ref={datesRef}>
+            <StayDates checkIn={checkIn} checkOut={checkOut} onChange={setTrip} />
+            <Stepper label="Guests" name="guests" min={1} max={LIMITS.maxGuests} value={guests} onChange={(n) => setTrip({ guests: String(n) })} />
+          </div>
+          <div className="room-list" id="room-list">
+            {rooms.map((r) => {
+              const quantity = Math.min(picked[r._id] ?? 0, r.available);
+              return (
+                <div key={r._id} className={!r.available ? "room sold" : quantity ? "room picked" : "room"}>
+                  <div className="stack stack-s">
+                    <h3>{r.title}</h3>
+                    <p>{r.desc}</p>
+                    <p className="small muted">
+                      Sleeps {r.maxPeople}.{" "}
+                      {nights > 0 && (r.available ? `${r.available} left for your dates.` : "Full on your dates.")}
+                    </p>
+                  </div>
+                  <span className="price">{taka(r.price)}<br /><small>per night</small></span>
+                  <Stepper
+                    label={<>Rooms<span className="visually-hidden"> of {r.title}</span></>}
+                    name={`rooms of ${r.title}`}
+                    min={0}
+                    max={Math.min(r.available, LIMITS.maxRoomsPerBooking)}
+                    disabled={!nights || !r.available}
+                    value={quantity}
+                    onChange={(n) => setPicked({ ...picked, [r._id]: Number(n) || 0 })}
+                  />
+                </div>
+              );
+            })}
+            {!rooms.length && <p className="muted">This property has no rooms yet.</p>}
+          </div>
+        </section>
 
-      <aside className="panel sticky" aria-label="Your stay">
-        <h3>Your stay</h3>
-        {nights > 0 && <Stay checkIn={checkIn} checkOut={checkOut} />}
-        {nights > 0 && count > 0 && (
-          <ul className="sum">
-            {chosen.map((r) => (
-              <li key={r._id}><span>{r.quantity} × {r.title}</span><span>{taka(r.quantity * r.price * nights)}</span></li>
-            ))}
-            <li><span>Total</span><span>{taka(total)}</span></li>
-          </ul>
-        )}
-        {problem && <p className="muted" role="status">{problem}</p>}
-        <button className="btn wide" disabled={Boolean(problem) || hotel.status !== "approved"} onClick={reserve}>Reserve</button>
-        <p className="small muted">Pay at the property. Free to cancel until the day before check-in.</p>
-      </aside>
-    </div>
+        <aside className="panel sticky" aria-label="Your stay">
+          <h3>Your stay</h3>
+          {nights > 0 && <Stay checkIn={checkIn} checkOut={checkOut} />}
+          {nights > 0 && count > 0 && (
+            <ul className="sum">
+              {chosen.map((r) => (
+                <li key={r._id}><span>{r.quantity} × {r.title}</span><span>{taka(r.quantity * r.price * nights)}</span></li>
+              ))}
+              <li><span>Total</span><span>{taka(total)}</span></li>
+            </ul>
+          )}
+          {problem && <p className={nudged ? "note warn" : "muted"} role="status">{problem}</p>}
+          <button className="btn wide" disabled={closed} onClick={reserve}>{action}</button>
+          <p className="small muted">Pay at the property. Free to cancel until the day before check-in.</p>
+        </aside>
+      </div>
+
+      {/* Phones: the price and the next step stay in reach while scrolling. */}
+      <div className="reserve-bar" aria-hidden="true">
+        <p>
+          {total ? <b className="num">{taka(total)}</b> : <span><small>From </small><b className="num">{taka(cheapest)}</b></span>}
+          <small>{total ? `${plural(nights, "night")}, ${plural(count, "room")}` : "per night"}</small>
+        </p>
+        <button className="btn" tabIndex={-1} disabled={closed} onClick={reserve}>{action}</button>
+      </div>
+    </>
   );
 }
 
@@ -185,7 +217,7 @@ export default function Hotel() {
     );
 
   return (
-    <div className="page">
+    <div className="page with-bar">
       <Load from={found}>
         {({ hotel, rooms, canManage }) => (
           <div className="stack stack-l">

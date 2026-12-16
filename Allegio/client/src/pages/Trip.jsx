@@ -6,9 +6,9 @@ import { DESTINATIONS, nameOf } from "@shared/constants.js";
 import { addDays, countNights, today } from "@shared/services/dates.js";
 import { api } from "../api";
 import StayDates from "../components/StayDates";
-import { Confirm, ErrorNote, Field, Load, Status, Stay } from "../components/ui";
+import { Confirm, ErrorNote, Field, Load, Photo, Status, Stay, Steps } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
-import { formatDay, plural, taka } from "../format";
+import { formatDay, plural, taka, untilText } from "../format";
 import useAction from "../hooks/useAction";
 import useFetch from "../hooks/useFetch";
 
@@ -24,7 +24,7 @@ function ChangeDates({ booking, onDone }) {
   return (
     <form className="panel" onSubmit={save.run}>
       <h3>Change dates</h3>
-      <div className="grid-2"><StayDates {...dates} onChange={setDates} required /></div>
+      <StayDates {...dates} onChange={setDates} required />
       {!same && nights > 0 && <p>New total: <b>{taka(total)}</b> for {plural(nights, "night")}, at the same nightly price.</p>}
       <ErrorNote>{save.error}</ErrorNote>
       <div><button className="btn plain" disabled={save.busy || same}>Save new dates</button></div>
@@ -54,7 +54,7 @@ function WriteReview({ booking, onDone }) {
         {(props) => <textarea {...props} name="comment" maxLength={1000} placeholder="What was good? What should people know before they book?" />}
       </Field>
       <ErrorNote>{send.error}</ErrorNote>
-      <div><button className="btn" disabled={send.busy}>Post review</button></div>
+      <div><button className="btn" aria-busy={send.busy} disabled={send.busy}>Post review</button></div>
     </form>
   );
 }
@@ -64,7 +64,8 @@ export default function Trip() {
   const { state } = useLocation();
   const { user } = useAuth();
   const found = useFetch(`/bookings/${id}`);
-  const [news, setNews] = useState(state?.booked ? "Your booking is confirmed. We sent the details to your email." : "");
+  const fresh = Boolean(state?.booked);
+  const [news, setNews] = useState(fresh ? "We sent the details to your email." : "");
   const [asking, setAsking] = useState(false);
 
   const done = (message) => {
@@ -85,18 +86,30 @@ export default function Trip() {
           const mine = b.user?._id === user._id;
           const open = b.status === "confirmed" && b.checkIn > today();
           const over = b.status === "confirmed" && b.checkOut <= today();
+          const party = fresh && b.status === "confirmed"; // only right after booking
           return (
             <>
-              {mine && <Link to="/trips">All my trips</Link>}
+              {party ? (
+                <section className="celebrate on-dark">
+                  <Photo src={b.hotel.photos[0]} />
+                  <div className="stack stack-s">
+                    <Steps at={3} />
+                    <h1>You are going to {nameOf(DESTINATIONS, b.hotel.city)}!</h1>
+                    <p>{untilText(b.checkIn, today())} you check in at {b.hotel.name}. Booking code <span className="code">{b.code}</span></p>
+                  </div>
+                </section>
+              ) : (
+                mine && <Link to="/trips">All my trips</Link>
+              )}
               {news && <p className="note" role="status">{news}</p>}
               <div className="row between">
-                <h1>{b.hotel.name}</h1>
-                <Status value={b.status} />
+                {party ? <h2>{b.hotel.name}</h2> : <h1>{b.hotel.name}</h1>}
+                <span className="row">{open && <span className="tag gold">{untilText(b.checkIn, today())}</span>}<Status value={b.status} /></span>
               </div>
               <p className="muted">{b.hotel.address}, {nameOf(DESTINATIONS, b.hotel.city)}</p>
               <section className="panel">
                 <p>Booking code <span className="code">{b.code}</span></p>
-                <Stay checkIn={b.checkIn} checkOut={b.checkOut} />
+                <Stay checkIn={b.checkIn} checkOut={b.checkOut} sew={party} />
                 <ul className="sum">
                   {b.rooms.map((r, i) => (
                     <li key={i}><span>{r.title}{!mine && `, room ${r.unit}`}</span><span>{taka(r.price)} per night</span></li>

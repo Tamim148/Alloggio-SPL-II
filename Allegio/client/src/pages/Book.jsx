@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { DESTINATIONS, nameOf } from "@shared/constants.js";
 import { countNights } from "@shared/services/dates.js";
 import { api } from "../api";
-import { Empty, ErrorNote, Field, Load, Stay } from "../components/ui";
+import { Empty, ErrorNote, Field, Load, Photo, Stay, Steps } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { plural, taka } from "../format";
 import useAction from "../hooks/useAction";
@@ -60,6 +60,7 @@ export default function Book() {
       <Load from={found}>
         {({ hotel }) => (
           <div className="stack stack-l">
+            <Steps at={1} />
             <h1>Confirm your booking</h1>
             <div className="split">
               <form className="stack" onSubmit={book.run}>
@@ -79,12 +80,13 @@ export default function Book() {
                   <p className="note warn" role="alert">Some of these rooms are no longer free. <Link to={back}>Choose other rooms</Link></p>
                 )}
                 <ErrorNote>{book.error}</ErrorNote>
-                <button className="btn" disabled={book.busy || !user.verified || soldOut}>
+                <button className="btn" aria-busy={book.busy} disabled={book.busy || !user.verified || soldOut}>
                   {book.busy ? "Booking…" : `Book now, pay ${taka(total)} at the property`}
                 </button>
               </form>
 
               <aside className="panel" aria-label="Your stay">
+                <div className="panel-photo"><Photo src={hotel.photos[0]} /></div>
                 <div>
                   <h3>{hotel.name}</h3>
                   <p className="muted">{hotel.address}, {nameOf(DESTINATIONS, hotel.city)}</p>
