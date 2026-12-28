@@ -8,7 +8,7 @@ import Hotel from "../models/Hotel.js";
 import Night from "../models/Night.js";
 import Review from "../models/Review.js";
 import Room from "../models/Room.js";
-import { busyUnits, freeUnits } from "../services/availability.js";
+import { roomsOn } from "../services/availability.js";
 import { hasUpcoming } from "../services/bookings.js";
 import { today } from "../services/dates.js";
 import { createError } from "../services/errors.js";
@@ -53,17 +53,12 @@ router.get("/:id", query(schemas.dates), async (req, res) => {
   const canManage = Boolean(hotel) && mayManage(req.user, hotel);
   if (!hotel || (hotel.status !== "approved" && !canManage)) throw createError(404, "Property not found.");
 
-  const rooms = await Room.find({ hotel: hotel._id }).sort("price").lean();
-  const { checkIn, checkOut } = req.valid;
-  const busy = checkIn ? await busyUnits(rooms.map((room) => room._id), checkIn, checkOut) : new Map();
+  const rooms = await roomsOn(hotel._id, req.valid.checkIn, req.valid.checkOut);
   const { owner, note, ...details } = hotel;
   res.json({
     hotel: canManage ? hotel : details,
     canManage,
-    rooms: rooms.map((room) => {
-      const { roomNumbers, ...rest } = room;
-      return { ...rest, available: freeUnits(room, busy).length, ...(canManage && { roomNumbers }) };
-    }),
+    rooms: rooms.map(({ roomNumbers, ...rest }) => ({ ...rest, ...(canManage && { roomNumbers }) })),
   });
 });
 

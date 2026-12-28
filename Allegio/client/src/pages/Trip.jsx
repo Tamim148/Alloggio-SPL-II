@@ -6,7 +6,7 @@ import { DESTINATIONS, nameOf } from "@shared/constants.js";
 import { addDays, countNights, today } from "@shared/services/dates.js";
 import { api } from "../api";
 import StayDates from "../components/StayDates";
-import { Confirm, ErrorNote, Field, Load, Photo, Status, Stay, Steps } from "../components/ui";
+import { Confirm, ErrorNote, Field, Lettering, Load, Photo, Status, Stay } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { formatDay, plural, taka, untilText } from "../format";
 import useAction from "../hooks/useAction";
@@ -93,7 +93,7 @@ export default function Trip() {
                 <section className="celebrate on-dark">
                   <Photo src={b.hotel.photos[0]} />
                   <div className="stack stack-s">
-                    <Steps at={3} />
+                    <Lettering city={b.hotel.city} />
                     <h1>You are going to {nameOf(DESTINATIONS, b.hotel.city)}!</h1>
                     <p>{untilText(b.checkIn, today())} you check in at {b.hotel.name}. Booking code <span className="code">{b.code}</span></p>
                   </div>

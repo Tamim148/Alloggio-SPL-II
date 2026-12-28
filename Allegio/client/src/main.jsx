@@ -1,3 +1,4 @@
+import "@fontsource-variable/anek-bangla";
 import "@fontsource-variable/anek-latin";
 import "./styles.css";
 import { StrictMode } from "react";

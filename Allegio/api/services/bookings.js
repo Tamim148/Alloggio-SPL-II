@@ -14,10 +14,10 @@ const newCode = () => Array.from({ length: 8 }, () => ALPHABET[crypto.randomInt(
 const priceOf = (rooms, checkIn, checkOut) =>
   rooms.reduce((sum, { price }) => sum + price, 0) * countNights(checkIn, checkOut);
 
-export async function createBooking(user, input) {
-  const { hotel: hotelId, rooms: picks, checkIn, checkOut, guests, expectedTotal, ...details } = input;
-  if (!(await Hotel.exists({ _id: hotelId, status: "approved" })))
-    throw createError(404, "This property is not taking bookings.");
+/** Checks a choice of rooms and works out the total. Holds nothing and does not look at availability. */
+export async function quote({ hotel: hotelId, rooms: picks, checkIn, checkOut, guests }) {
+  const hotel = await Hotel.findOne({ _id: hotelId, status: "approved" }).lean();
+  if (!hotel) throw createError(404, "This property is not taking bookings.");
 
   const rooms = await Room.find({ _id: { $in: picks.map((p) => p.room) }, hotel: hotelId });
   const lines = picks.flatMap(({ room: id, quantity }) => {
@@ -30,11 +30,16 @@ export async function createBooking(user, input) {
   if (guests > capacity)
     throw createError(400, `These rooms sleep ${capacity}. Add a room for ${guests} guests.`);
 
-  const total = priceOf(lines.map((l) => l.room), checkIn, checkOut);
+  return { hotel, lines, total: priceOf(lines.map((l) => l.room), checkIn, checkOut) };
+}
+
+export async function createBooking(user, input) {
+  const { hotel, checkIn, checkOut, guests, expectedTotal, rooms, ...details } = input;
+  const { lines, total } = await quote(input);
   if (total !== expectedTotal)
     throw createError(409, "The price changed while you were booking. Please check the new total.");
 
-  const booking = new Booking({ ...details, user: user._id, hotel: hotelId, checkIn, checkOut, guests, total, code: newCode() });
+  const booking = new Booking({ ...details, user: user._id, hotel, checkIn, checkOut, guests, total, code: newCode() });
   const { units, undo } = await holdNights(booking._id, lines, checkIn, checkOut);
   booking.rooms = lines.map(({ room }, i) => ({ room: room._id, unit: units[i], title: room.title, price: room.price }));
   try {

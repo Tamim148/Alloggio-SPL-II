@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import Night from "../models/Night.js";
+import Room from "../models/Room.js";
 import { listNights } from "./dates.js";
 import { createError } from "./errors.js";
 
@@ -21,6 +22,13 @@ export async function busyUnits(roomIds, checkIn, checkOut, exceptBooking) {
 
 export const freeUnits = (room, busy) =>
   room.roomNumbers.filter((unit) => !busy.get(String(room._id))?.has(unit));
+
+/** A property's room types, cheapest first, with how many are `available` on these dates (all of them without dates). */
+export async function roomsOn(hotel, checkIn, checkOut) {
+  const rooms = await Room.find({ hotel }).sort("price").lean();
+  const busy = checkIn ? await busyUnits(rooms.map((room) => room._id), checkIn, checkOut) : new Map();
+  return rooms.map((room) => ({ ...room, available: freeUnits(room, busy).length }));
+}
 
 /**
  * Hold every night of a stay for a booking.

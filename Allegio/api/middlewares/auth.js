@@ -2,7 +2,7 @@ import Token, { LIFETIME } from "../models/Token.js";
 import { createError } from "../services/errors.js";
 
 const COOKIE = "sid";
-const cookieOptions = () => ({
+export const cookieOptions = () => ({
   httpOnly: true,
   sameSite: "lax",
   secure: process.env.NODE_ENV === "production",

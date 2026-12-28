@@ -6,6 +6,7 @@ import { endSession, requireUser, startSession } from "../middlewares/auth.js";
 import { body, schemas } from "../middlewares/validate.js";
 import Token from "../models/Token.js";
 import User from "../models/User.js";
+import { isOn } from "../services/advisor.js";
 import { appUrl, sendReset, sendVerify } from "../services/email.js";
 import { createError } from "../services/errors.js";
 
@@ -36,7 +37,7 @@ async function assertNameFree(username, exceptId) {
 }
 
 router.get("/me", (req, res) =>
-  res.json({ user: req.user ? present(req.user) : null, google: Boolean(process.env.GOOGLE_CLIENT_ID) })
+  res.json({ user: req.user ? present(req.user) : null, google: Boolean(process.env.GOOGLE_CLIENT_ID), advisor: isOn() })
 );
 
 router.post("/register", limited, body(schemas.register), async (req, res) => {

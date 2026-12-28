@@ -9,12 +9,13 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env index.js",
     "dev": "node --watch --env-file-if-exists=.env index.js",
-    "demo": "node scripts/demo.js",
+    "demo": "node --env-file-if-exists=.env scripts/demo.js",
     "seed": "node --env-file-if-exists=.env scripts/seed.js",
     "make-admin": "node --env-file-if-exists=.env scripts/make-admin.js",
     "test": "node --test --test-concurrency=1 \"test/*.test.js\""
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",

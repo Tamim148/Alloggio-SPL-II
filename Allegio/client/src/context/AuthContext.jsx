@@ -5,7 +5,7 @@ const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
 export function AuthProvider({ children }) {
-  const [state, setState] = useState({ ready: false, user: null, google: false, error: "" });
+  const [state, setState] = useState({ ready: false, user: null, google: false, advisor: false, error: "" });
   const setUser = (user) => setState((old) => ({ ...old, user }));
 
   useEffect(() => {

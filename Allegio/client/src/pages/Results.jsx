@@ -1,12 +1,12 @@
-import { faArrowRight, faCheck, faLocationDot, faSliders, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight, faCheck, faLocationDot, faMagnifyingGlass, faSliders, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams, useViewTransitionState } from "react-router-dom";
 import { AMENITIES, DESTINATIONS, SORTS, TYPES, nameOf } from "@shared/constants.js";
 import { countNights } from "@shared/services/dates.js";
 import SearchBar from "../components/SearchBar";
-import { Dialog, Empty, Load, Pages, Photo, Rating } from "../components/ui";
-import { plural, taka } from "../format";
+import { Dialog, Empty, Lettering, Load, Pages, Photo, Rating } from "../components/ui";
+import { formatDayMonth, plural, taka } from "../format";
 import useFetch from "../hooks/useFetch";
 
 const FILTERS = ["type", "min", "max", "rating", "amenities"];
@@ -75,12 +75,14 @@ function Filters({ params, change, total, onClose, clear }) {
 
 function Result({ hotel, trip }) {
   const to = `/hotels/${hotel._id}?${trip}`;
+  const moving = useViewTransitionState(to);
+  const open = { to, state: { hotel }, viewTransition: true }; // the page can start with what we know
   const nights = trip.get("checkIn") && trip.get("checkOut") ? countNights(trip.get("checkIn"), trip.get("checkOut")) : 0;
   return (
     <article className="result">
-      <Link to={to} className="photo" tabIndex={-1} aria-hidden="true"><Photo src={hotel.photos[0]} /></Link>
+      <Link {...open} className="photo" style={{ viewTransitionName: moving ? "stay-photo" : undefined }} tabIndex={-1} aria-hidden="true"><Photo src={hotel.photos[0]} /></Link>
       <div className="result-body">
-        <h2><Link to={to}>{hotel.name}</Link></h2>
+        <h2><Link {...open}>{hotel.name}</Link></h2>
         <p className="muted small">
           <FontAwesomeIcon icon={faLocationDot} /> {nameOf(TYPES, hotel.type)} in {nameOf(DESTINATIONS, hotel.city)}, {hotel.distance} km from the centre
         </p>
@@ -97,7 +99,7 @@ function Result({ hotel, trip }) {
           <small>per night</small>
           {nights > 1 && Number(trip.get("rooms") ?? 1) === 1 && <small>{taka(hotel.fromPrice * nights)} for {nights} nights</small>}
         </p>
-        <Link to={to} className="btn slim">See rooms <FontAwesomeIcon icon={faArrowRight} /></Link>
+        <Link {...open} className="btn slim">See rooms <FontAwesomeIcon icon={faArrowRight} /></Link>
       </div>
     </article>
   );
@@ -106,7 +108,10 @@ function Result({ hotel, trip }) {
 export default function Results() {
   const [params, setParams] = useSearchParams();
   const [open, setOpen] = useState(false);
-  const found = useFetch(`/hotels?${params}`);
+  const [editing, setEditing] = useState(false); // where the site is narrow, the search folds into one line
+  useEffect(() => setEditing(false), [params]);
+  const found = useFetch(`/hotels?${params}`, { keep: true });
+  const arriving = useViewTransitionState("/");
   const trip = tripOf(params);
   const filtered = FILTERS.filter((name) => params.has(name)).length;
   const inSheet = ["min", "max", "rating", "amenities"].filter((name) => params.has(name)).length;
@@ -120,11 +125,28 @@ export default function Results() {
   const clear = () => change((next) => FILTERS.forEach((name) => next.delete(name)));
   const place = params.get("q");
   const types = params.getAll("type");
+  const spot = DESTINATIONS.find((d) => d.image && d.name.toLowerCase() === place?.trim().toLowerCase());
 
   return (
     <>
       <title>{`${place ? `Stays in ${place}` : "All stays"} | Alloggio`}</title>
-      <div className="search-strip"><div><SearchBar key={params.toString()} params={params} /></div></div>
+      <div className={`search-strip on-dark ${spot ? "scenic" : ""} ${arriving ? "morph" : ""}`}>
+        {spot && <img src={spot.image} alt="" />}
+        <div>
+          {spot && <div className="scene-text"><Lettering city={spot.slug} /><p>{spot.line}</p></div>}
+          <button className="search-summary" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+            <FontAwesomeIcon icon={faMagnifyingGlass} />
+            <span>
+              <b>{place || "Anywhere"}</b>
+              <small>
+                {trip.has("checkIn") && trip.has("checkOut") ? `${formatDayMonth(trip.get("checkIn"))} to ${formatDayMonth(trip.get("checkOut"))}` : "Any dates"}, {plural(Number(trip.get("guests") ?? 1), "guest")}
+              </small>
+            </span>
+            {editing ? "Close" : "Change"}
+          </button>
+          <div className={editing ? "search-full editing" : "search-full"}><SearchBar key={params.toString()} params={params} /></div>
+        </div>
+      </div>
       <div className="page stack">
         <div className="toolbar">
           <div className="chips scroll" role="group" aria-label="Type of stay">
