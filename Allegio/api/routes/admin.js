@@ -2,6 +2,7 @@ import express from "express";
 import { requireAdmin } from "../middlewares/auth.js";
 import { body, checkId, query, schemas } from "../middlewares/validate.js";
 import Booking from "../models/Booking.js";
+import Chat from "../models/Chat.js";
 import Hotel from "../models/Hotel.js";
 import Review from "../models/Review.js";
 import Room from "../models/Room.js";
@@ -66,6 +67,7 @@ router.delete("/users/:id", async (req, res) => {
   if (await Hotel.exists({ owner: user._id, status: { $ne: "archived" } }))
     throw createError(409, "This person still has properties. Delete those first.");
   await Token.deleteMany({ user: user._id });
+  await Chat.deleteMany({ user: user._id });
   await user.deleteOne();
   res.json({ ok: true });
 });

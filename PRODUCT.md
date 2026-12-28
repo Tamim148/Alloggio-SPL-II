@@ -33,6 +33,7 @@ Decided scope (December 2026):
 | Filter and sort | Type, price per night, amenities, guest rating; sort by price, rating or distance from centre |
 | Property page | Photos, description, amenities, room types with live availability, guest reviews |
 | Booking | One booking holds one or more rooms at one property. Instant confirmation with a reference code and email |
+| Advisor ("Ask Alloggio") | A chat beside the site. Answers questions about stays and travel in Bangladesh, shows matching stays, and prepares a booking the traveler confirms there. Off unless a Claude model is configured |
 | Trips | Upcoming, past and cancelled; change dates; cancel free of charge until the day before check-in |
 | Reviews | One per booking, 1 to 5, only after check-out |
 | Hosting | List a property, photos, rooms and prices; see its bookings; cancel a booking |
@@ -45,15 +46,17 @@ Rules that shape the code:
 - Prices are whole taka (BDT). Changing the dates of a booking keeps the nightly prices agreed when it was made.
 - A stay is 1 to 30 nights, starting at most one year ahead. "Today" means today in Dhaka.
 - Email must be verified before booking or listing a property.
+- **The advisor proposes, a person books.** It reads the same search and prices as the site. Only the traveler pressing the button on the booking card makes a booking. It cannot change or cancel one.
 - Destinations and property types are fixed lists in `Allegio/api/constants.js`.
 
-Out of scope: flights, car hire, attractions, countries other than Bangladesh, native apps, chat.
+Out of scope: flights, car hire, attractions, countries other than Bangladesh, native apps, chat between travelers and hosts.
 
 ### Terms
 
 - **Property**: a place to stay of any type (called `Hotel` in code, for historical reasons).
 - **Room type** (`Room`): e.g. "Deluxe double". It has a price, a capacity and a list of room numbers.
 - **Room number**: one physical room. Bookings hold room numbers, travelers only see room types.
+- **Advisor**: the AI chat, shown to people as "Ask Alloggio". Do not call it "Trip Advisor": Tripadvisor is another company's trademark.
 - **Night**: the unit of availability. A stay from the 1st to the 3rd holds the nights of the 1st and 2nd.
 
 ## Brand Commitments

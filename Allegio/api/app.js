@@ -7,6 +7,7 @@ import multer from "multer";
 import { loadUser } from "./middlewares/auth.js";
 import { UPLOAD_DIR } from "./middlewares/upload.js";
 import adminRoute from "./routes/admin.js";
+import advisorRoute from "./routes/advisor.js";
 import authRoute from "./routes/auth.js";
 import bookingsRoute from "./routes/bookings.js";
 import hotelsRoute from "./routes/hotels.js";
@@ -24,6 +25,7 @@ app.use("/api/auth", authRoute);
 app.use("/api/hotels", hotelsRoute);
 app.use("/api/bookings", bookingsRoute);
 app.use("/api/admin", adminRoute);
+app.use("/api/advisor", advisorRoute);
 app.use("/api", (req, res, next) => next(createError(404, "Not found.")));
 
 // In production this process also serves the built client.

@@ -1,16 +1,16 @@
 // Shared with the client (Allegio/client imports this file), so keep it free of Node-only code.
 
 export const DESTINATIONS = [
-  { slug: "coxs-bazar", name: "Cox's Bazar", image: "/images/coxs-bazar-1.jpg" },
-  { slug: "saint-martin", name: "Saint Martin's Island", image: "/images/saint-martin-2.jpg" },
-  { slug: "sylhet", name: "Sylhet", image: "/images/sylhet-2.jpg" },
-  { slug: "sreemangal", name: "Sreemangal", image: "/images/sreemangal-2.jpg" },
-  { slug: "bandarban", name: "Bandarban", image: "/images/bandarban-2.jpg" },
-  { slug: "rangamati", name: "Rangamati", image: "/images/rangamati-1.jpg" },
-  { slug: "sundarbans", name: "Sundarbans", image: "/images/sundarbans-1.jpg" },
-  { slug: "kuakata", name: "Kuakata", image: "/images/kuakata-1.jpg" },
-  { slug: "dhaka", name: "Dhaka", image: "/images/dhaka-1.jpg" },
-  { slug: "chattogram", name: "Chattogram" },
+  { slug: "coxs-bazar", name: "Cox's Bazar", bangla: "কক্সবাজার", line: "Sunsets on a very long beach", image: "/images/coxs-bazar-3.jpg" },
+  { slug: "rangamati", name: "Rangamati", bangla: "রাঙ্গামাটি", line: "The hanging bridge over Kaptai lake", image: "/images/rangamati-1.jpg" },
+  { slug: "sundarbans", name: "Sundarbans", bangla: "সুন্দরবন", line: "By boat through the mangroves", image: "/images/sundarbans-1.jpg" },
+  { slug: "sylhet", name: "Sylhet", bangla: "সিলেট", line: "A forest that stands in water", image: "/images/sylhet-1.jpg" },
+  { slug: "kuakata", name: "Kuakata", bangla: "কুয়াকাটা", line: "Sunrise and sunset over the same sea", image: "/images/kuakata-1.jpg" },
+  { slug: "sreemangal", name: "Sreemangal", bangla: "শ্রীমঙ্গল", line: "Tea gardens as far as you can see", image: "/images/sreemangal-2.jpg" },
+  { slug: "saint-martin", name: "Saint Martin's Island", bangla: "সেন্ট মার্টিন", line: "Coconut palms and fishing boats", image: "/images/saint-martin-2.jpg" },
+  { slug: "bandarban", name: "Bandarban", bangla: "বান্দরবান", line: "Slow roads into the hills", image: "/images/bandarban-2.jpg" },
+  { slug: "dhaka", name: "Dhaka", bangla: "ঢাকা", line: "Red walls and old lanes", image: "/images/dhaka-1.jpg" },
+  { slug: "chattogram", name: "Chattogram", bangla: "চট্টগ্রাম", line: "The port city by the hills" },
 ];
 
 export const TYPES = [

@@ -23,7 +23,7 @@ export default function SearchBar({ params = new URLSearchParams() }) {
     const next = new URLSearchParams(params);
     next.delete("page");
     for (const [name, value] of Object.entries(form)) String(value).trim() ? next.set(name, String(value).trim()) : next.delete(name);
-    navigate(`/hotels?${next}`);
+    navigate(`/hotels?${next}`, { viewTransition: true });
   };
 
   return (

@@ -26,6 +26,7 @@ Optional afterwards: purge the files with `git filter-repo`. That rewrites histo
 | Book, list a property | Signed in and email verified |
 | See, change, cancel a booking | Its traveler. The host and admins can see and cancel |
 | Edit a property, its rooms and photos | Its host, admins |
+| Ask the advisor | Anyone, within the limits below. A chat started or continued while signed in opens only for that account |
 | Approve, reject, feature, manage users, delete reviews | Admins |
 
 Nobody can make themselves an admin through the API. Use `npm run make-admin -- someone@example.com` on the server.
@@ -40,15 +41,23 @@ Nobody can make themselves an admin through the API. Use `npm run make-admin -- 
 
 **Uploads.** JPEG, PNG and WebP up to 5 MB, decided by the file's own bytes rather than its name. Files get random names.
 
+**Advisor.** The chat sends text to Anthropic's Claude API.
+
+- *What it can do.* Its tools only read approved properties and the signed-in traveler's own trips, and put cards on screen. No tool writes. A booking goes through `POST /api/bookings`, with every usual check, when the person presses the button. Text by hosts and guests can try to give it orders; the worst result is a bad suggestion.
+- *What is sent.* What the traveler types, the page they have open, whether they are signed in, property details and reviews, and, when they ask about their trips, the dates, totals and codes of those bookings. The name and phone number on the booking card are not sent.
+- *Cost.* 40 messages an hour per visitor, 500 a day for the whole site, 40 messages per chat. Leaving the page stops the answer. Set a spend limit in the Claude Console as well.
+- *Storage.* Chats are deleted 7 days after the last message, and with the account. The `chat` cookie is `httpOnly` and opens nothing but the chat.
+
 **Other.** Helmet headers and CSP, rate limits on account routes, 500 errors never include internals.
 
 ## Known limits
 
 - Registration reveals whether an email is already registered.
-- Rate limits are per process and in memory. Several API processes would need a shared store.
+- Rate limits are per process and in memory. Several API processes would need a shared store, and a restart resets the advisor's daily limit.
 - Uploaded images are not re-encoded, so camera metadata stays in them.
 
 ## Rules for changes
 
 1. Secrets only in `.env`, which git ignores. Add the name to `.env.example`.
-2. A new route that changes data needs `requireUser` or `requireAdmin`, an ownership check, a Joi schema, and a test that the wrong user gets 403.
+2. A new advisor tool may read or propose. Anything that changes data needs a button a person presses.
+3. A new route that changes data needs `requireUser` or `requireAdmin`, an ownership check, a Joi schema, and a test that the wrong user gets 403.

@@ -2,7 +2,7 @@
 
 Find and book stays at Bangladesh's tourist spots. Built with MongoDB, Express, React and Node, first as Software Project Lab II at IUT.
 
-Travelers search by destination and dates, book instantly and pay at the property. Hosts list properties and rooms. Admins approve every property.
+Travelers search by destination and dates, or ask the trip advisor, then book instantly and pay at the property. Hosts list properties and rooms. Admins approve every property.
 
 ## Try it
 
@@ -31,7 +31,23 @@ Open http://localhost:5173 and sign in as `traveler`, `host` or `admin` with the
 3. `npm run dev`
 4. Register on the site, confirm your email, then make yourself an admin: `npm run make-admin -- you@example.com`
 
-Email and Google sign-in are optional. `.env.example` explains both. Without email settings, messages appear in the terminal.
+Email, Google sign-in and the trip advisor are optional. `.env.example` explains all three. Without email settings, messages appear in the terminal.
+
+## Turn on the trip advisor
+
+"Ask Alloggio" is a chat that finds stays and prepares bookings with Claude. In the demo a stand-in with fixed rules plays its part, so it costs nothing and understands little. For the real one, put this in `Allegio/api/.env` (the demo reads it too):
+
+```
+ADVISOR_MODEL=claude-opus-5-6
+```
+
+and sign in to Claude's API:
+
+```
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+```
+
+Every message costs money, so set a spend limit in the Claude Console first. `claude-opus-5-6` needs an account with the standard 30-day data retention.
 
 ## Put it online
 

@@ -2,6 +2,7 @@
 import { faHouse, faMinus, faPlus, faStar } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useId, useRef } from "react";
+import { DESTINATIONS } from "@shared/constants.js";
 import { countNights } from "@shared/services/dates.js";
 import { formatDayMonth, plural } from "../format";
 
@@ -49,6 +50,19 @@ export function Photo({ src, alt = "" }) {
   if (!src) return <div className="no-photo"><FontAwesomeIcon icon={faHouse} /></div>;
   return <img src={src} alt={alt} loading="lazy" />;
 }
+
+/** A destination's name in Bangla, sewn on like a patch: letters, a dark edge, and a thread around it. The English name is always beside it. */
+export const Lettering = ({ city }) => {
+  const name = DESTINATIONS.find((d) => d.slug === city)?.bangla;
+  return <svg className="lettering" aria-hidden="true"><text className="sewn" y="1em">{name}</text><text y="1em">{name}</text></svg>;
+};
+
+/** The advisor's mark: a needle pulling its thread. */
+export const Needle = () => (
+  <svg className="needle" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M3 21 16.6 7.4" /><ellipse cx="18.2" cy="5.8" rx="1.5" ry="3" transform="rotate(45 18.2 5.8)" /><path d="M18.6 5.4C22 9 21.5 13.5 17 14s-6.5 3-4.5 7" strokeDasharray="2.6 2.8" />
+  </svg>
+);
 
 /** Without `count` it shows one person's score instead of an average. */
 export function Rating({ value, count }) {

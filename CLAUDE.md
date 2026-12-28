@@ -27,6 +27,7 @@ The repo is public, so leave secrets and personal details out.
 ## Working on it
 
 - `npm run demo` in `api` needs no database or `.env`: it starts an in-memory MongoDB with sample data. Sign in as `traveler`, `host` or `admin`, password `alloggio-demo`. Then `npm run dev` in `client`.
+- Without `ADVISOR_MODEL`, the demo's chat is a stand-in with fixed rules (`scripts/pretend-claude.js`). Good for the interface, useless for judging answers.
 - Without SMTP settings, emails (with their verify and reset links) are printed in the API terminal.
 - Done means: `npm test` passes in `api`, `npx vite build` passes in `client`, and a UI change was looked at in a browser at phone and desktop width.
 
@@ -38,4 +39,6 @@ The repo is public, so leave secrets and personal details out.
 - Routes read `req.valid`, the Joi-checked input, rather than `req.body`.
 - Express 5 forwards errors from async handlers: throw `createError(status, message)`. The message is shown to people as it is, so write it for them.
 - Client: `useFetch` for loading, `useAction` for changing, `Load`, `Field`, `Confirm` and the rest from `components/ui.jsx`. Search and filter state lives in the URL.
+- Advisor tools read or propose; only a button a person presses writes. Stored chat messages are never edited.
+- Widths that decide the layout are container queries on `.site`, because the chat pane narrows the page.
 - `shortcut:` comments mark known limits and when to revisit them.

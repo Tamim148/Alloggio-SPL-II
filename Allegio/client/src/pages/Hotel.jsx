@@ -1,12 +1,13 @@
 import { faCheck, faLocationDot } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AMENITIES, DESTINATIONS, LIMITS, TYPES, nameOf } from "@shared/constants.js";
 import { countNights } from "@shared/services/dates.js";
 import { api } from "../api";
+import { useAdvisor } from "../components/Advisor";
 import StayDates from "../components/StayDates";
-import { Confirm, Dialog, Empty, Load, Rating, Status, Stay, Stepper } from "../components/ui";
+import { Confirm, Dialog, Empty, Load, Loading, Rating, Status, Stay, Stepper } from "../components/ui";
 import { useAuth } from "../context/AuthContext";
 import { formatMonth, plural, taka } from "../format";
 import useAction from "../hooks/useAction";
@@ -45,6 +46,7 @@ function Gallery({ name, photos }) {
 
 function Rooms({ hotel, rooms, trip, setTrip }) {
   const navigate = useNavigate();
+  const { on, show } = useAdvisor();
   const datesRef = useRef(null);
   const [picked, setPicked] = useState({});
   const [nudged, setNudged] = useState(false);
@@ -138,6 +140,7 @@ function Rooms({ hotel, rooms, trip, setTrip }) {
           {problem && <p className={nudged ? "note warn" : "muted"} role="status">{problem}</p>}
           <button className="btn wide" disabled={closed} onClick={reserve}>{action}</button>
           <p className="small muted">Pay at the property. Free to cancel until the day before check-in.</p>
+          {on && <button className="link-btn small" onClick={() => show(true)}>Ask Alloggio about this place</button>}
         </aside>
       </div>
 
@@ -155,7 +158,7 @@ function Rooms({ hotel, rooms, trip, setTrip }) {
 
 function Reviews({ id, onRemoved }) {
   const { user } = useAuth();
-  const reviews = useFetch(`/hotels/${id}/reviews`);
+  const reviews = useFetch(`/hotels/${id}/reviews`, { keep: true });
   const [removing, setRemoving] = useState(null);
   const remove = useAction(async () => {
     await api.delete(`/admin/reviews/${removing}`);
@@ -197,6 +200,7 @@ function Reviews({ id, onRemoved }) {
 
 export default function Hotel() {
   const { id } = useParams();
+  const { state } = useLocation();
   const [params, setParams] = useSearchParams();
   const trip = { checkIn: params.get("checkIn") ?? "", checkOut: params.get("checkOut") ?? "", guests: params.get("guests") ?? "2" };
   const setTrip = (changes) => {
@@ -205,7 +209,10 @@ export default function Hotel() {
     setParams(next, { replace: true, preventScrollReset: true });
   };
   const dates = trip.checkIn && trip.checkOut ? `?checkIn=${trip.checkIn}&checkOut=${trip.checkOut}` : "";
-  const found = useFetch(`/hotels/${id}${dates}`);
+  const loaded = useFetch(`/hotels/${id}${dates}`, { keep: true });
+  // The list this was opened from already knows the photos and the text, so only the rooms make people wait.
+  const known = !loaded.data && !loaded.error && state?.hotel?._id === id;
+  const found = known ? { ...loaded, data: { hotel: state.hotel, rooms: null } } : loaded;
 
   if (found.status === 404) return <NotFound />;
   // A shared link can carry dates that have passed: offer a way out instead of a dead end.
@@ -217,11 +224,12 @@ export default function Hotel() {
     );
 
   return (
-    <div className="page with-bar">
+    <div className="page with-bar" key={id}>
       <Load from={found}>
         {({ hotel, rooms, canManage }) => (
           <div className="stack stack-l">
             <title>{`${hotel.name} | Alloggio`}</title>
+            <Gallery name={hotel.name} photos={hotel.photos} />
             <header className="stack stack-s">
               {canManage && (
                 <p className="note row between">
@@ -237,7 +245,6 @@ export default function Hotel() {
                 </span>
               </div>
             </header>
-            <Gallery name={hotel.name} photos={hotel.photos} />
             <section className="stack">
               <h2>About this {nameOf(TYPES, hotel.type).toLowerCase()}</h2>
               <p className="prose">{hotel.desc}</p>
@@ -245,7 +252,7 @@ export default function Hotel() {
                 {hotel.amenities.map((a) => <li key={a}><FontAwesomeIcon icon={faCheck} />{nameOf(AMENITIES, a)}</li>)}
               </ul>
             </section>
-            <Rooms hotel={hotel} rooms={rooms} trip={trip} setTrip={setTrip} />
+            {rooms ? <Rooms hotel={hotel} rooms={rooms} trip={trip} setTrip={setTrip} /> : <Loading />}
             <Reviews id={hotel._id} onRemoved={found.reload} />
           </div>
         )}

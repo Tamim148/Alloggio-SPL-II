@@ -153,6 +153,11 @@ export const schemas = {
     comment: text(1000).allow("").default("").label("Comment"),
   }),
 
+  advisor: Joi.object({
+    text: text(1000).required().label("Your message"),
+    page: text(300).allow("").default(""), // where in the site they are, for "this place"
+  }),
+
   moderation: Joi.object({
     status: Joi.string().valid("approved", "rejected"),
     note: text(500).allow(""),

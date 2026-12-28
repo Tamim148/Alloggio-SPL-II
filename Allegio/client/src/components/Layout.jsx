@@ -5,6 +5,7 @@ import { Link, NavLink, Navigate, Outlet, ScrollRestoration, useLocation } from 
 import { api } from "../api";
 import { useAuth } from "../context/AuthContext";
 import useAction from "../hooks/useAction";
+import { AdvisorPane, AdvisorProvider, useAdvisor } from "./Advisor";
 import { Loading } from "./ui";
 
 function Header() {
@@ -64,9 +65,10 @@ function VerifyBanner() {
   );
 }
 
-export default function Layout() {
+function Site() {
+  const { open, beside } = useAdvisor();
   return (
-    <>
+    <div className={open ? "site with-pane" : "site"} inert={open && !beside}>
       <a className="skip" href="#main">Skip to content</a>
       <Header />
       <VerifyBanner />
@@ -80,7 +82,17 @@ export default function Layout() {
         </div>
       </footer>
       <ScrollRestoration />
-    </>
+    </div>
+  );
+}
+
+export default function Layout() {
+  const { advisor } = useAuth();
+  return (
+    <AdvisorProvider>
+      <Site />
+      {advisor && <AdvisorPane />}
+    </AdvisorProvider>
   );
 }
 
